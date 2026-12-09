@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>发票知识系统 · 企业员工培训</title>
+<style>
+  :root{
+    --primary:#1e6fff;--primary-dark:#1557cc;--primary-light:#eaf2ff;
+    --accent:#00b578;--warn:#f59e0b;--danger:#e5484d;
+    --ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--bg:#f6f8fb;--card:#ffffff;
+    --radius:14px;--shadow:0 4px 16px rgba(30,111,255,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+  a{color:inherit;text-decoration:none}
+
+  /* 顶部导航 */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav-inner{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--primary)}
+  .logo-badge{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--primary),#5b8def);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;box-shadow:var(--shadow)}
+  .nav-links{display:flex;gap:6px;flex-wrap:wrap}
+  .nav-links a{padding:7px 12px;border-radius:8px;font-size:14px;color:var(--muted);transition:.2s}
+  .nav-links a:hover{background:var(--primary-light);color:var(--primary)}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .search-box{position:relative}
+  .search-box input{width:240px;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;font-size:14px;outline:none;transition:.2s;background:#fff}
+  .search-box input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+  .search-box svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .progress-pill{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);background:var(--primary-light);padding:6px 12px;border-radius:20px}
+  .progress-bar{width:80px;height:6px;background:#d6e4ff;border-radius:4px;overflow:hidden}
+  .progress-bar i{display:block;height:100%;background:var(--accent);width:0;transition:.3s}
+
+  /* Hero */
+  .hero{max-width:1180px;margin:0 auto;padding:48px 20px 24px}
+  .hero h1{font-size:34px;margin:0 0 10px;background:linear-gradient(135deg,var(--primary),#00b578);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .hero p{color:var(--muted);font-size:16px;max-width:760px;margin:0 0 8px}
+  .hero .tip{font-size:13px;color:#b45309;background:#fff7e6;border:1px solid #fde68a;padding:10px 14px;border-radius:10px;margin-top:14px;display:inline-block}
+  .modules{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+  .mod-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;cursor:pointer;transition:.25s;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .mod-card:hover{transform:translateY(-3px);border-color:var(--primary)}
+  .mod-card .icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:12px}
+  .mod-card h3{margin:0 0 6px;font-size:16px}
+  .mod-card p{margin:0;font-size:13px;color:var(--muted);min-height:38px}
+  .mod-card .cnt{position:absolute;top:14px;right:14px;font-size:12px;background:var(--primary-light);color:var(--primary);padding:2px 9px;border-radius:10px}
+  .m1 .icon{background:#eaf2ff}
+  .m2 .icon{background:#e6f9f1}
+  .m3 .icon{background:#fff4e0}
+  .m4 .icon{background:#fdecec}
+
+  /* 主体布局 */
+  .layout{max-width:1180px;margin:0 auto;padding:16px 20px 60px;display:grid;grid-template-columns:240px 1fr;gap:24px}
+  .sidebar{position:sticky;top:72px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;max-height:calc(100vh - 92px);overflow-y:auto}
+  .sidebar h4{margin:6px 4px 8px;font-size:13px;color:var(--muted);letter-spacing:.5px}
+  .sidebar a{display:block;padding:7px 10px;border-radius:8px;font-size:14px;color:var(--ink);transition:.15s}
+  .sidebar a:hover{background:var(--primary-light);color:var(--primary)}
+  .sidebar a.checked{color:var(--accent)}
+  .sidebar a.checked::before{content:"✓ ";font-weight:700}
+
+  /* 内容区 */
+  .content{min-width:0}
+  .module{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-bottom:22px;box-shadow:var(--shadow)}
+  .module-header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .module-header .tag{font-size:12px;padding:3px 10px;border-radius:6px;background:var(--primary-light);color:var(--primary);font-weight:600}
+  .module h2{margin:0;font-size:24px}
+  .module .lead{color:var(--muted);margin:6px 0 20px;font-size:14px}
+  .item{border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden;transition:.2s}
+  .item:hover{border-color:#c7d7f5}
+  .item-head{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;background:#fafbff;user-select:none}
+  .item-head .num{width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .item-head h4{margin:0;font-size:15px;flex:1}
+  .item-head .toggle{color:var(--muted);transition:.25s;font-size:13px}
+  .item.open .item-head .toggle{transform:rotate(180deg)}
+  .item-head .mark{font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:#fff;cursor:pointer;transition:.15s}
+  .item-head .mark:hover{border-color:var(--accent);color:var(--accent)}
+  .item.done .item-head .mark{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .item.done{border-color:#bfe9d6}
+  .item-body{padding:0 16px 16px 52px;font-size:14px;color:#374151;display:none}
+  .item.open .item-body{display:block;animation:fade .2s}
+  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .item-body p{margin:8px 0}
+  .item-body ul{margin:6px 0;padding-left:20px}
+  .item-body li{margin:4px 0}
+  .item-body table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+  .item-body th,.item-body td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+  .item-body th{background:var(--primary-light);color:var(--primary-dark)}
+  .callout{border-radius:10px;padding:11px 14px;margin:10px 0;font-size:13px;display:flex;gap:10px;align-items:flex-start}
+  .callout.info{background:var(--primary-light);color:#1e40af;border-left:3px solid var(--primary)}
+  .callout.warn{background:#fff7e6;color:#b45309;border-left:3px solid var(--warn)}
+  .callout.danger{background:#fdecec;color:#b91c1c;border-left:3px solid var(--danger)}
+  .callout b{flex-shrink:0}
+  mark{background:#fff3a3;padding:0 2px;border-radius:3px}
+
+  .no-result{text-align:center;padding:50px 20px;color:var(--muted);display:none}
+  .no-result.show{display:block}
+
+  footer{max-width:1180px;margin:0 auto;padding:24px 20px 50px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+  .to-top{position:fixed;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;border:none;cursor:pointer;box-shadow:var(--shadow);display:none;align-items:center;justify-content:center;font-size:20px;z-index:60}
+  .to-top.show{display:flex}
+
+  @media(max-width:900px){
+    .modules{grid-template-columns:repeat(2,1fr)}
+    .layout{grid-template-columns:1fr}
+    .sidebar{position:static;max-height:none}
+    .hero h1{font-size:26px}
+  }
+  @media(max-width:560px){
+    .modules{grid-template-columns:1fr}
+    .search-box input{width:160px}
+    .nav-links{display:none}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo"><span class="logo-badge">票</span><span>发票知识系统</span></div>
+    <div class="nav-links">
+      <a href="#mod1">基础与类型</a>
+      <a href="#mod2">法规与政策</a>
+      <a href="#mod3">报销与入账</a>
+      <a href="#mod4">风险与合规</a>
+      <a href="#faq">常见问题</a>
+    </div>
+    <div class="nav-right">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="searchInput" type="text" placeholder="搜索发票知识…" />
+      </div>
+      <div class="progress-pill" title="已掌握的知识点 / 全部知识点">
+        <span id="progressText">0 / 0</span>
+        <div class="progress-bar"><i id="progressFill"></i></div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>发票知识系统</h1>
+  <p>面向企业全体员工的发票知识培训平台，覆盖「发票基础与类型 · 财税法规与政策 · 报销与入账流程 · 风险与合规」四大模块。支持全文搜索与学习进度追踪，帮助员工快速掌握发票合规要点。</p>
+  <div class="tip">⚠ 本系统内容仅供企业内部培训参考，具体涉税处理请以国家税务总局最新法规及企业财务制度为准。</div>
+  <div class="modules" id="moduleCards"></div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <h4>知识目录</h4>
+    <div id="sideList"></div>
+  </aside>
+  <main class="content" id="content"></main>
+</div>
+
+<div class="no-result" id="noResult">
+  <div style="font-size:42px">🔍</div>
+  <p>未找到匹配的知识点，换个关键词试试吧。</p>
+</div>
+
+<button class="to-top" id="toTop" title="回到顶部">↑</button>
+
+<footer>
+  发票知识系统 · 企业内部培训使用<br/>
+  内容整理日期：2026 年 12 月 · 仅供参考，以最新法律法规及企业制度为准
+</footer>
+
+<script>
+/* ============ 知识数据 ============ */
+const MODULES = [
+  {
+    id:"mod1", name:"发票基础与类型", icon:"📄", color:"m1",
+    desc:"认识发票、掌握分类、辨清真伪",
+    items:[
+      {t:"什么是发票", keywords:"发票 定义 概念 法律 凭证", body:`
+        <p><b>发票</b>是指在购销商品、提供或者接受服务以及从事其他经营活动中，开具、收取的收付款凭证。它不仅是财务收支的法定凭证，也是会计核算的原始依据和税务稽查的重要依据。</p>
+        <div class="callout info"><b>法律依据：</b>《中华人民共和国发票管理办法》明确规定，发票是单位和个人在购销商品、提供或接受服务以及从事其他经营活动中开具、收取的收付款凭证。</div>
+        <ul>
+          <li><b>对企业：</b>发票是成本费用入账、进项税额抵扣、企业所得税税前扣除的关键凭证。</li>
+          <li><b>对个人：</b>发票是消费维权、报销的重要凭据。</li>
+          <li><b>对税务机关：</b>发票是税收征管、税源监控的核心抓手。</li>
+        </ul>`},
+      {t:"发票的核心票面要素", keywords:"票面 要素 代码 号码 抬头 税号 税率 金额", body:`
+        <p>一张规范的发票通常包含以下核心要素，报销与入账前应逐一核对：</p>
+        <table>
+          <tr><th>要素</th><th>说明</th></tr>
+          <tr><td>发票代码 / 发票号码</td><td>发票的唯一标识（全电发票为 20 位发票号码）</td></tr>
+          <tr><td>开票日期</td><td>开具发票的日期，影响报销与抵扣时限</td></tr>
+          <tr><td>购买方信息</td><td>名称（抬头）、纳税人识别号（税号）、地址电话、开户行及账号（专票必填）</td></tr>
+          <tr><td>销售方信息</td><td>销售方名称、税号等</td></tr>
+          <tr><td>商品/服务名称</td><td>应与实际交易一致，遵循税收分类编码</td></tr>
+          <tr><td>规格型号、单位、数量、单价</td><td>明细信息，据实填写</td></tr>
+          <tr><td>金额、税率、税额</td><td>不含税金额 × 税率 = 税额</td></tr>
+          <tr><td>价税合计（大写/小写）</td><td>含税总金额，大小写须一致</td></tr>
+          <tr><td>备注栏</td><td>特定业务必填（如建筑服务、不动产、运输服务等）</td></tr>
+          <tr><td>开票人、发票专用章</td><td>纸质发票须加盖发票专用章（电子发票无章亦有效）</td></tr>
+        </table>`},
+      {t:"发票的主要种类", keywords:"种类 专票 普票 电子发票 全电发票 数电票 机动车", body:`
+        <p>我国现行发票主要分为以下几类：</p>
+        <ul>
+          <li><b>增值税专用发票：</b>购买方为一般纳税人时可用于抵扣进项税额，票面须完整填写双方信息。</li>
+          <li><b>增值税普通发票：</b>不可抵扣进项税，适用于小规模纳税人及消费者，含折叠式、卷式。</li>
+          <li><b>增值税电子普通发票：</b>法律效力等同纸质普票，常见于电商、出行、餐饮。</li>
+          <li><b>增值税电子专用发票：</b>电子化的专票，可抵扣，使用 OFD 格式。</li>
+          <li><b>全面数字化的电子发票（全电发票 / 数电票）：</b>新一代电子发票，无需领用、开具便捷，票面信息更简洁，是当前推广方向。</li>
+          <li><b>机动车销售统一发票、二手车销售统一发票：</b>专门用于机动车交易。</li>
+          <li><b>通行费发票：</b>公路通行费，符合条件可计算抵扣进项税。</li>
+          <li><b>旅客运输凭证：</b>航空行程单、铁路车票、公路水路客票，注明旅客身份信息的可计算抵扣。</li>
+          <li><b>通用定额发票、门票等：</b>适用于特定小额经营场景。</li>
+        </ul>`},
+      {t:"纸质发票 vs 电子发票 vs 全电发票", keywords:"纸质 电子 全电 数电 区别 对比", body:`
+        <table>
+          <tr><th>维度</th><th>纸质发票</th><th>电子发票</th><th>全电发票（数电票）</th></tr>
+          <tr><td>介质</td><td>纸质</td><td>PDF/OFD 电子文件</td><td>XML/OFD 电子数据</td></tr>
+          <tr><td>领用</td><td>需领用、有数量限额</td><td>需核定票种</td><td>无需领用，开具额度动态调整</td></tr>
+          <tr><td>盖章</td><td>须盖发票专用章</td><td>电子签名替代，无需盖章</td><td>数字签名，无需盖章</td></tr>
+          <tr><td>交付</td><td>邮寄/自取</td><td>邮件/下载</td><td>税务数字账户自动推送</td></tr>
+          <tr><td>法律效力</td><td>√</td><td>√ 等同纸质</td><td>√ 等同纸质</td></tr>
+        </table>
+        <div class="callout info"><b>提示：</b>电子发票与全电发票与纸质发票具有同等法律效力，企业不得拒绝接收。以电子发票报销入账的，可仅使用电子件进行报销入账归档（财会〔2020〕6 号）。</div>`},
+      {t:"如何辨别发票真伪", keywords:"真伪 查验 辨别 假发票 查验平台", body:`
+        <p>收到发票后应通过官方渠道查验真伪，防范假票、套票、克隆票：</p>
+        <ol>
+          <li><b>官方查验平台：</b>登录「国家税务总局全国增值税发票查验平台」（https://inv-veri.chinatax.gov.cn），输入发票代码、号码、开票日期、金额、验证码即可查验。</li>
+          <li><b>票面防伪：</b>纸质发票有防伪油墨、防伪纤维、发票监制章等特征；电子发票可通过电子签名验证。</li>
+          <li><b>全电发票：</b>可在「电子发票服务平台」或税务 APP 中扫描二维码查验。</li>
+          <li><b>业务逻辑核对：</b>发票内容应与合同、订单、入库单、付款记录一致，三流（发票流、资金流、货物流）合一。</li>
+        </ol>
+        <div class="callout warn"><b>注意：</b>查验平台查询结果仅供参考，如对发票真实性存疑，应及时联系主管税务机关确认。同一张发票当日最多查询 5 次。</div>`}
+    ]
+  },
+  {
+    id:"mod2", name:"财税法规与政策", icon:"⚖️", color:"m2",
+    desc:"掌握法规体系、税率抵扣与最新政策",
+    items:[
+      {t:"发票管理法规体系", keywords:"法规 法律 发票管理办法 实施细则", body:`
+        <p>我国发票管理的核心法规包括：</p>
+        <ul>
+          <li><b>《中华人民共和国发票管理办法》：</b>发票管理的基本行政法规，规定发票的印制、领购、开具、取得、保管、缴销及罚则。</li>
+          <li><b>《中华人民共和国发票管理办法实施细则》：</b>对办法的具体细化。</li>
+          <li><b>《中华人民共和国增值税暂行条例》及其实施细则：</b>规范增值税发票与抵扣。</li>
+          <li><b>国家税务总局公告：</b>涉及电子发票、全电发票、抵扣凭证等具体操作规定。</li>
+        </ul>
+        <div class="callout info"><b>基本原则：</b>销售商品、提供服务以及从事其他经营活动的单位和个人，对外发生经营业务收取款项，收款方应当向付款方开具发票；特殊情况下由付款方向收款方开具发票。</div>`},
+      {t:"增值税税率与征收率", keywords:"税率 征收率 13% 9% 6% 3% 5% 0%", body:`
+        <p>发票上的税率直接影响抵扣与成本，常见税率如下（一般纳税人适用税率，小规模适用征收率）：</p>
+        <table>
+          <tr><th>税率/征收率</th><th>适用范围</th></tr>
+          <tr><td>13%</td><td>销售或进口货物（除低税率外）、加工修理修配劳务、有形动产租赁</td></tr>
+          <tr><td>9%</td><td>交通运输、邮政、基础电信、建筑、不动产租赁、销售不动产、转让土地使用权；部分农产品等</td></tr>
+          <tr><td>6%</td><td>现代服务、金融服务、生活服务、增值电信、销售无形资产（除土地使用权）</td></tr>
+          <tr><td>0%</td><td>出口货物、跨境应税服务等</td></tr>
+          <tr><td>3%（征收率）</td><td>小规模纳税人一般应税行为（另有优惠除外）</td></tr>
+          <tr><td>5%（征收率）</td><td>不动产销售/出租、劳务派遣差额纳税等</td></tr>
+        </table>
+        <div class="callout warn"><b>提示：</b>税率会随政策调整，请以开票当时的最新规定为准；取得发票时应核对税率是否与业务匹配，错用税率的发票不得作为抵扣凭证。</div>`},
+      {t:"进项税额抵扣规则", keywords:"抵扣 进项 勾选 认证 不得抵扣 抵扣凭证", body:`
+        <p>增值税一般纳税人取得合规凭证后，可按规定抵扣进项税额：</p>
+        <ul>
+          <li><b>可抵扣凭证：</b>增值税专用发票、海关进口增值税专用缴款书、农产品收购/销售发票、代扣代缴税收完税凭证、符合条件的旅客运输凭证、通行费发票等。</li>
+          <li><b>抵扣操作：</b>通过「增值税发票综合服务平台」进行用途勾选确认，申报期内申报抵扣。</li>
+          <li><b>全电发票：</b>在「电子发票服务平台」税务数字账户中进行勾选确认。</li>
+        </ul>
+        <p><b>不得抵扣进项税额的情形：</b></p>
+        <ul>
+          <li>用于简易计税方法计税项目、免征增值税项目、集体福利或者个人消费的购进货物、劳务、服务等。</li>
+          <li>非正常损失的购进货物及相关应税劳务。</li>
+          <li>购进的贷款服务、餐饮服务、居民日常服务和娱乐服务。</li>
+          <li>取得的增值税扣税凭证不符合法律、行政法规或税务主管部门规定的。</li>
+        </ul>`},
+      {t:"电子发票与全电发票政策", keywords:"电子 全电 政策 归档 财会 2020 6号 效力", body:`
+        <ul>
+          <li><b>法律效力：</b>电子发票（含全电发票）与纸质发票具有同等法律效力，可作为报销入账归档依据。</li>
+          <li><b>归档要求（财会〔2020〕6 号）：</b>单位以电子会计凭证（含电子发票）报销入账归档的，<b>可以仅使用电子件进行报销入账归档</b>，无需再打印纸质件；但须满足电子会计凭证的管理要求，防止重复报销。</li>
+          <li><b>格式：</b>电子专票、全电发票使用 OFD 或 XML 格式，电子普票多为 PDF 或 OFD。</li>
+          <li><b>重复报销防控：</b>建议建立电子发票台账，记录发票号码、金额、报销单号，避免同一发票重复报销。</li>
+        </ul>`},
+      {t:"发票开具的基本要求", keywords:"开具 要求 据实 项目齐全 抬头 税号", body:`
+        <ul>
+          <li><b>据实开具：</b>按实际经营业务开具，不得变更品名和金额。</li>
+          <li><b>项目齐全：</b>票面各栏次填写完整，购买方名称、税号（普通发票也应填写税号）不得遗漏。</li>
+          <li><b>内容真实：</b>品名应与实际交易一致，不得开具与实际经营业务情况不符的发票。</li>
+          <li><b>税收分类编码：</b>开具发票应选择正确的商品和服务税收分类编码。</li>
+          <li><b>加盖印章：</b>纸质发票须加盖发票专用章；电子发票以电子签名代替。</li>
+          <li><b>备注栏：</b>建筑服务、不动产销售/出租、货物运输、差额征税等业务须按规定填写备注栏。</li>
+        </ul>
+        <div class="callout danger"><b>红线：</b>任何单位和个人不得有虚开发票行为，包括为他人/为自己/让他人为自己/介绍他人开具与实际经营业务情况不符的发票。</div>`}
+    ]
+  },
+  {
+    id:"mod3", name:"报销与入账流程", icon:"🧾", color:"m3",
+    desc:"规范报销流程，把好入账第一关",
+    items:[
+      {t:"报销前自查清单", keywords:"自查 清单 报销 核对 检查", body:`
+        <p>提交报销前，请逐项核对发票：</p>
+        <ul>
+          <li>☐ 发票抬头是否为公司全称，税号是否正确。</li>
+          <li>☐ 发票是否在有效期内、是否已查验真伪。</li>
+          <li>☐ 发票内容（品名、数量、金额）是否与实际业务一致。</li>
+          <li>☐ 税率是否正确，价税合计大小写是否一致。</li>
+          <li>☐ 纸质发票是否加盖发票专用章，是否有涂改、污渍。</li>
+          <li>☐ 电子发票是否重复报销，是否为 OFD/PDF 原件。</li>
+          <li>☐ 需备注的业务（如建筑、运输、不动产）备注栏是否完整。</li>
+          <li>☐ 是否取得增值税专用发票（公司为一般纳税人且用于应税项目时，应尽量取得专票）。</li>
+          <li>☐ 附件是否齐全（合同、订单、入库单、行程单、付款凭证等）。</li>
+        </ul>`},
+      {t:"企业典型报销流程", keywords:"流程 审批 初审 复审 付款 报销", body:`
+        <p>典型的企业报销流程如下（各企业可能略有差异）：</p>
+        <ol>
+          <li><b>员工提交：</b>填写报销单，粘贴/上传发票及附件。</li>
+          <li><b>部门初审：</b>部门负责人审核业务真实性与合理性。</li>
+          <li><b>财务复审：</b>财务审核发票合规性、金额、附件完整性，查验真伪。</li>
+          <li><b>领导审批：</b>按金额分级审批。</li>
+          <li><b>付款/入账：</b>出纳付款，会计凭审核无误的报销单及发票入账。</li>
+        </ol>
+        <div class="callout info"><b>建议：</b>优先使用电子报销系统，线上流转、自动查重、留痕可溯，可显著降低不合规风险。</div>`},
+      {t:"常见不合规情形", keywords:"不合规 退回 抬头 税号 涂改 重复 虚假", body:`
+        <p>以下情形发票将被退回或不得报销：</p>
+        <ul>
+          <li><b>抬头错误或税号缺失：</b>购买方名称应为公司全称，普通发票也须填写税号。</li>
+          <li><b>内容与实际不符：</b>如把业务招待费开成"办公用品"。</li>
+          <li><b>发票涂改、污渍、破损：</b>影响辨认的不得使用。</li>
+          <li><b>重复报销：</b>同一张发票多次报销。</li>
+          <li><b>假票、套票、虚开发票：</b>一律不得入账，并需上报处理。</li>
+          <li><b>跨期过长：</b>通常当年发票应在当年报销，跨年度发票按企业制度处理。</li>
+          <li><b>应有专票却取得普票：</b>造成公司进项税损失。</li>
+        </ul>`},
+      {t:"专票报销与抵扣的特殊要求", keywords:"专票 抵扣 认证 勾选 红字 逾期", body:`
+        <ul>
+          <li><b>及时移交：</b>取得专票后应尽快（建议当月）交财务勾选抵扣，避免逾期。</li>
+          <li><b>信息完整：</b>专票须完整填写购买方名称、税号、地址电话、开户行及账号。</li>
+          <li><b>用途合规：</b>用于集体福利、个人消费等不得抵扣项目的，即便取得专票也需做进项税额转出。</li>
+          <li><b>发票联与抵扣联：</b>发票联用于报销入账，抵扣联用于勾选抵扣，两联均应妥善保管。</li>
+          <li><b>开具有误：</b>需开具红字增值税专用发票冲销后重新开具，不得直接作废（跨月/已抵扣情形）。</li>
+        </ul>`},
+      {t:"发票遗失的处理", keywords:"遗失 丢失 丢失发票 已报税证明 补办", body:`
+        <ul>
+          <li><b>丢失已开具的发票联：</b>凭销售方提供的相应发票记账联复印件（加盖发票专用章）作为入账凭证。</li>
+          <li><b>丢失专票抵扣联：</b>可凭发票联复印件勾选抵扣与留存备查。</li>
+          <li><b>全电发票：</b>可在税务数字账户中重新下载，不存在物理丢失问题。</li>
+          <li><b>空白发票丢失：</b>应于发现丢失当日书面报告税务机关，并按规定处理。</li>
+        </ul>
+        <div class="callout warn"><b>提示：</b>丢失发票后应第一时间告知财务，切勿私自补开或重复索取发票，以免引发涉税风险。</div>`},
+      {t:"电子发票报销与防重", keywords:"电子 重复报销 防重 台账 OFD PDF 归档", body:`
+        <ul>
+          <li><b>建立台账：</b>记录发票号码、开票日期、金额、报销单号、报销人，报销前查重。</li>
+          <li><b>使用原件：</b>报销应使用 OFD/PDF 电子原件，不得以截图、照片替代。</li>
+          <li><b>验证签名：</b>对重要电子发票可验证其电子签名，确认未被篡改。</li>
+          <li><b>系统防重：</b>借助财务系统的发票号码唯一性校验，自动拦截重复报销。</li>
+          <li><b>归档：</b>电子件可直接归档，无需打印；满足条件的可仅以电子形式保存。</li>
+        </ul>`}
+    ]
+  },
+  {
+    id:"mod4", name:"风险与合规", icon:"🛡️", color:"m4",
+    desc:"识别发票风险，筑牢合规底线",
+    items:[
+      {t:"虚开发票的界定与法律责任", keywords:"虚开 虚开发票 法律责任 刑法 205 处罚", body:`
+        <p><b>虚开发票</b>是指开具与实际经营业务情况不符的发票，包括：</p>
+        <ul>
+          <li>没有货物购销或者没有提供/接受应税劳务而为他人、为自己、让他人为自己、介绍他人开具发票；</li>
+          <li>有货物购销或者提供/接受了应税劳务，但为他人、为自己、让他人为自己、介绍他人开具数量或者金额不实的发票；</li>
+          <li>进行了实际经营活动，但让他人为自己代开发票。</li>
+        </ul>
+        <p><b>法律责任：</b></p>
+        <ul>
+          <li><b>行政责任：</b>由税务机关没收违法所得，并处以罚款；构成虚开增值税专用发票罪的，依法追究刑事责任。</li>
+          <li><b>刑事责任（《刑法》第 205 条）：</b>虚开增值税专用发票或用于骗取出口退税、抵扣税款发票的，处三年以下有期徒刑或拘役，并处罚金；数额较大或有其他严重情节的，处三年以上十年以下有期徒刑；数额巨大或有其他特别严重情节的，处十年以上有期徒刑或无期徒刑。</li>
+        </ul>
+        <div class="callout danger"><b>警示：</b>虚开发票是严重税收违法行为，个人和单位都可能承担责任，切勿因小利触碰红线。</div>`},
+      {t:"善意取得虚开发票的处理", keywords:"善意 取得 虚开 善意取得 进项转出", body:`
+        <p>购货方与销售方存在真实交易，且购货方不知取得的发票是销售方以非法手段获得的，构成<b>善意取得</b>。处理原则：</p>
+        <ul>
+          <li>善意取得的虚开发票<b>不得作为增值税合法有效的扣税凭证抵扣</b>进项税额，已抵扣的需做进项税额转出。</li>
+          <li>如能重新取得合法、有效的专用发票，准许其抵扣进项税额。</li>
+          <li>善意取得方通常不被定性为偷税，但需补缴已抵扣税款及滞纳金（是否加收滞纳金依具体规定）。</li>
+        </ul>
+        <div class="callout info"><b>启示：</b>即使是"善意"，也会造成税款损失。企业应加强供应商资质审核与发票查验，从源头防范。</div>`},
+      {t:"常见发票风险点", keywords:"风险 大头小尾 套票 克隆票 虚列 成本", body:`
+        <ul>
+          <li><b>大头小尾：</b>发票联金额大、存根联金额小，隐匿收入。</li>
+          <li><b>套票 / 克隆票：</b>套用真实发票代码号码，伪造票面信息。</li>
+          <li><b>虚列成本：</b>以虚开发票虚增成本费用，少缴企业所得税。</li>
+          <li><b>票货分离：</b>发票流与货物流、资金流不一致。</li>
+          <li><b>变名开票：</b>将高税率项目开成低税率项目，或将不得抵扣项目开成可抵扣项目。</li>
+          <li><b>接受异常凭证：</b>取得走逃（失联）企业开具的发票，进项税需转出。</li>
+        </ul>`},
+      {t:"企业发票内控建议", keywords:"内控 内部控制 管理 不相容岗位 台账", body:`
+        <ul>
+          <li><b>不相容岗位分离：</b>发票领购、开具、保管、审核由不同人员负责。</li>
+          <li><b>供应商准入：</b>新供应商先核实工商、税务资质，评估开票合规性。</li>
+          <li><b>全量查验：</b>对取得的发票逐张查验真伪，建立发票台账。</li>
+          <li><b>三流一致：</b>确保合同流、发票流、资金流（货物流）一致。</li>
+          <li><b>定期盘点：</b>定期盘点空白发票与已开发票，核对领、用、存。</li>
+          <li><b>电子档案：</b>规范电子发票归档，防篡改、防重复。</li>
+          <li><b>培训宣贯：</b>定期对员工开展发票合规培训。</li>
+        </ul>`},
+      {t:"税务稽查应对要点", keywords:"稽查 应对 检查 配合 资料 陈述申辩", body:`
+        <ul>
+          <li><b>积极配合：</b>按要求提供账簿、凭证、发票等资料，不得拒绝、隐瞒。</li>
+          <li><b>资料准备：</b>整理发票领购簿、开具明细、抵扣清单、合同、出入库单、银行流水等，形成证据链。</li>
+          <li><b>如实陈述：</b>对业务真实性进行说明，提供佐证材料。</li>
+          <li><b>依法申辩：</b>对拟处理决定有异议的，依法享有陈述、申辩及听证权利。</li>
+          <li><b>及时整改：</b>对发现的问题主动整改，降低后续风险与处罚。</li>
+        </ul>`},
+      {t:"违规处罚与信用影响", keywords:"处罚 信用 纳税信用 联合惩戒 黑名单", body:`
+        <ul>
+          <li><b>罚款：</b>虚开、非法代开、私自印制发票等行为将被处以罚款，没收违法所得。</li>
+          <li><b>刑事责任：</b>构成犯罪的，依法追究刑事责任。</li>
+          <li><b>纳税信用：</b>税收违法行为将影响企业纳税信用等级，进而影响发票领用、出口退税、融资信贷等。</li>
+          <li><b>联合惩戒：</b>重大税收违法失信主体将被纳入"黑名单"，在招投标、融资、任职资格等多方面受限。</li>
+        </ul>
+        <div class="callout danger"><b>底线思维：</b>发票合规关系企业信用与个人法律责任，务必心存敬畏、依规行事。</div>`}
+    ]
+  }
+];
+
+/* ============ FAQ ============ */
+const FAQ = [
+  {q:"电子发票没有发票专用章，能用吗？",a:"可以。电子发票以电子签名代替发票专用章，其法律效力、基本用途、基本使用规定与纸质发票相同。收到无章的电子发票属正常情形，可通过官方查验平台验证。"},
+  {q:"普通发票必须填写税号吗？",a:"是的。自 2017 年 7 月 1 日起，购买方为企业的，索取增值税普通发票时应向销售方提供纳税人识别号或统一社会信用代码；销售方开具时应在购买方栏填写。未填写税号的普票不得作为税收凭证。"},
+  {q:"发票抬头开错了怎么办？",a:"当月发现的，纸质发票可作废重开；跨月或已抵扣的，需开具红字发票冲销后再重新开具正确的发票。电子发票一般只能红冲后重开，不能作废。"},
+  {q:"收到的发票查验不到是什么原因？",a:"可能原因：发票刚开具数据尚未同步（建议 24 小时后再查）、输入信息有误、假发票、当日查询次数超限（5 次）。如多次查验无果，应联系销售方或主管税务机关核实。"},
+  {q:"餐饮发票可以抵扣进项税吗？",a:"一般不可以。购进的餐饮服务对应的进项税额不得从销项税额中抵扣。但企业员工出差的住宿费取得专票，用于应税项目的可按规定抵扣。"},
+  {q:"全电发票还需要盖章吗？",a:"不需要。全电发票（数电票）采用数字签名，无需加盖发票专用章，也无票面发票专用章。"},
+  {q:"发票丢失了还能报销吗？",a:"视情况而定。丢失已开具发票的，可凭销售方提供的记账联复印件（加盖发票专用章）作为入账凭证；丢失空白发票需及时报告税务机关。具体按企业财务制度执行。"},
+  {q:"个人消费能开公司抬头发票吗？",a:"不能。发票应如实开具，个人消费不得开具公司抬头的发票用于报销，否则可能构成虚开或侵占公司财产，存在合规与法律风险。"},
+  {q:"增值税专用发票抵扣有期限吗？",a:"目前已取消增值税扣税凭证的认证确认、稽核比对、申报抵扣的期限（2020 年 3 月 1 日起），但仍建议取得后及时勾选抵扣，避免遗漏。"},
+  {q:"如何防范电子发票重复报销？",a:"建立电子发票台账记录发票号码与金额，报销前查重；使用财务系统的号码唯一性校验；要求报销人提供 OFD/PDF 原件；定期复核。"}
+];
+
+/* ============ 渲染 ============ */
+const $ = s => document.querySelector(s);
+const content = $("#content");
+const sideList = $("#sideList");
+const moduleCards = $("#moduleCards");
+const STORAGE_KEY = "invoice_ks_checked_v1";
+
+function getChecked(){ try{ return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")); }catch(e){ return new Set(); } }
+function saveChecked(s){ localStorage.setItem(STORAGE_KEY, JSON.stringify([...s])); }
+const checked = getChecked();
+
+// 模块卡片
+MODULES.forEach(m=>{
+  const card = document.createElement("a");
+  card.className = `mod-card ${m.color}`;
+  card.href = `#${m.id}`;
+  card.innerHTML = `<span class="cnt">${m.items.length} 节</span>
+    <div class="icon">${m.icon}</div><h3>${m.name}</h3><p>${m.desc}</p>`;
+  moduleCards.appendChild(card);
+});
+
+// 内容 + 侧栏
+let allIds = [];
+MODULES.forEach(m=>{
+  // 侧栏
+  const grp = document.createElement("div");
+  grp.innerHTML = `<h4>${m.icon} ${m.name}</h4>`;
+  m.items.forEach(it=>{
+    const id = `${m.id}-${it.t}`;
+    allIds.push(id);
+    const sa = document.createElement("a");
+    sa.href = `#${encodeURIComponent(id)}`;
+    sa.textContent = it.t;
+    sa.dataset.target = id;
+    if(checked.has(id)) sa.classList.add("checked");
+    grp.appendChild(sa);
+  });
+  sideList.appendChild(grp);
+
+  // 模块容器
+  const sec = document.createElement("section");
+  sec.className = "module";
+  sec.id = m.id;
+  sec.dataset.module = m.id;
+  let itemsHtml = "";
+  m.items.forEach(it=>{
+    const id = `${m.id}-${it.t}`;
+    const kw = (it.keywords||"") + " " + it.t;
+    const done = checked.has(id);
+    itemsHtml += `
+    <div class="item ${done?'done':''}" id="${encodeURIComponent(id)}" data-keywords="${kw.replace(/"/g,'&quot;')}" data-title="${it.t}">
+      <div class="item-head">
+        <span class="num">·</span>
+        <h4>${it.t}</h4>
+        <span class="mark" data-id="${id}">${done?'已掌握':'标记掌握'}</span>
+        <span class="toggle">▼</span>
+      </div>
+      <div class="item-body">${it.body}</div>
+    </div>`;
+  });
+  sec.innerHTML = `
+    <div class="module-header"><span class="tag">${m.icon} ${m.name}</span></div>
+    <h2>${m.name}</h2>
+    <p class="lead">${m.desc}</p>
+    ${itemsHtml}`;
+  content.appendChild(sec);
+});
+
+// FAQ 区
+const faqSec = document.createElement("section");
+faqSec.className = "module";
+faqSec.id = "faq";
+faqSec.innerHTML = `<div class="module-header"><span class="tag">💬 常见问题</span></div>
+  <h2>常见问题 FAQ</h2>
+  <p class="lead">员工在发票报销与使用中最常遇到的问题解答</p>`;
+FAQ.forEach((f,i)=>{
+  const id = `faq-${i}`;
+  allIds.push(id);
+  const done = checked.has(id);
+  const div = document.createElement("div");
+  div.className = `item ${done?'done':''}`;
+  div.id = encodeURIComponent(id);
+  div.dataset.keywords = f.q + " " + f.a;
+  div.dataset.title = f.q;
+  div.innerHTML = `
+    <div class="item-head"><span class="num">Q</span><h4>${f.q}</h4>
+      <span class="mark" data-id="${id}">${done?'已掌握':'标记掌握'}</span><span class="toggle">▼</span></div>
+    <div class="item-body"><p><b>A：</b>${f.a}</p></div>`;
+  faqSec.appendChild(div);
+});
+content.appendChild(faqSec);
+
+// 侧栏 FAQ
+const faqGrp = document.createElement("div");
+faqGrp.innerHTML = `<h4>💬 常见问题</h4>`;
+FAQ.forEach((f,i)=>{
+  const id = `faq-${i}`;
+  const sa = document.createElement("a");
+  sa.href = `#${encodeURIComponent(id)}`;
+  sa.textContent = f.q;
+  sa.dataset.target = id;
+  if(checked.has(id)) sa.classList.add("checked");
+  faqGrp.appendChild(sa);
+});
+sideList.appendChild(faqGrp);
+
+/* ============ 交互：展开 / 标记 / 进度 ============ */
+function updateProgress(){
+  const total = allIds.length;
+  const got = allIds.filter(id=>checked.has(id)).length;
+  $("#progressText").textContent = `${got} / ${total}`;
+  $("#progressFill").style.width = total? (got/total*100)+"%" : "0%";
+}
+updateProgress();
+
+content.addEventListener("click", e=>{
+  const head = e.target.closest(".item-head");
+  if(!head) return;
+  const item = head.parentElement;
+  if(e.target.classList.contains("mark")){
+    const id = e.target.dataset.id;
+    if(checked.has(id)){ checked.delete(id); item.classList.remove("done"); e.target.textContent="标记掌握"; }
+    else { checked.add(id); item.classList.add("done"); e.target.textContent="已掌握"; }
+    saveChecked(checked);
+    document.querySelectorAll(`.sidebar a[data-target="${CSS.escape(id)}"]`).forEach(a=>{
+      a.classList.toggle("checked", checked.has(id));
+    });
+    updateProgress();
+    return;
+  }
+  item.classList.toggle("open");
+});
+
+/* ============ 搜索 ============ */
+const searchInput = $("#searchInput");
+const noResult = $("#noResult");
+function clearMarks(root){ root.querySelectorAll("mark").forEach(m=>{ m.replaceWith(...m.childNodes); }); }
+
+searchInput.addEventListener("input", ()=>{
+  const q = searchInput.value.trim().toLowerCase();
+  const items = content.querySelectorAll(".item");
+  let visible = 0;
+  items.forEach(it=>{
+    clearMarks(it);
+    if(!q){ it.style.display=""; it.classList.remove("open"); return; }
+    const hay = (it.dataset.keywords + " " + it.querySelector(".item-body").textContent).toLowerCase();
+    if(hay.includes(q)){
+      it.style.display=""; it.classList.add("open"); visible++;
+      // 高亮标题与正文
+      const body = it.querySelector(".item-body");
+      highlight(body, q);
+    } else {
+      it.style.display="none";
+    }
+  });
+  // 隐藏无匹配项的模块标题
+  content.querySelectorAll(".module").forEach(mod=>{
+    const has = [...mod.querySelectorAll(".item")].some(i=>i.style.display!=="none");
+    mod.style.display = has ? "" : "none";
+  });
+  noResult.classList.toggle("show", q && visible===0);
+});
+
+function highlight(node, q){
+  const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+  const texts = [];
+  let n; while(n=walker.nextNode()) texts.push(n);
+  texts.forEach(t=>{
+    const txt = t.nodeValue;
+    const idx = txt.toLowerCase().indexOf(q);
+    if(idx>=0){
+      const range = document.createRange();
+      range.setStart(t, idx); range.setEnd(t, idx+q.length);
+      const mark = document.createElement("mark");
+      range.surroundContents(mark);
+    }
+  });
+}
+
+// ESC 清空搜索
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape"){ searchInput.value=""; searchInput.dispatchEvent(new Event("input")); searchInput.blur(); }
+});
+
+/* ============ 回到顶部 ============ */
+const toTop = $("#toTop");
+window.addEventListener("scroll", ()=>{ toTop.classList.toggle("show", window.scrollY>400); });
+toTop.addEventListener("click", ()=> window.scrollTo({top:0,behavior:"smooth"}));
+
+/* ============ 锚点定位时自动展开对应项 ============ */
+function openTarget(){
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if(!hash) return;
+  const el = document.getElementById(hash);
+  if(el && el.classList.contains("item")){ el.classList.add("open"); }
+}
+window.addEventListener("hashchange", openTarget);
+window.addEventListener("load", openTarget);
+</script>
+</body>
+</html>
